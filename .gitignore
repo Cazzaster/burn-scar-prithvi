@@ -2,6 +2,7 @@ models/*.pt
 models/.cache/
 models/examples/
 data/spike/
+data/cache/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

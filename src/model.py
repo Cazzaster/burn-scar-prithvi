@@ -38,3 +38,22 @@ def predict_chip(model, means, stds, device, chip):
         p = torch.softmax(model(x_).output, dim=1)[:, 1:2]
         probs.append(torch.flip(p, flip) if flip else p)
     return torch.stack(probs).mean(0)[0, 0].float().cpu().numpy()
+
+
+def predict_scene(model, means, stds, device, stack, size=512, step=256):
+    """Sliding-window prediction over a (6, H, W) stack with Hann-weighted blending. Returns P(burned), NaN = no data."""
+    _, H, W = stack.shape
+    prob = np.zeros((H, W), "float32"); wsum = np.zeros((H, W), "float32")
+    win = np.outer(np.hanning(size), np.hanning(size)).astype("float32") + 1e-3
+    ys = sorted(set(list(range(0, max(H - size, 0) + 1, step)) + [max(H - size, 0)]))
+    xs = sorted(set(list(range(0, max(W - size, 0) + 1, step)) + [max(W - size, 0)]))
+    for y in ys:
+        for x in xs:
+            chip = stack[:, y:y + size, x:x + size]
+            if np.isnan(chip).all():
+                continue
+            prob[y:y + size, x:x + size] += predict_chip(model, means, stds, device, chip) * win
+            wsum[y:y + size, x:x + size] += win
+    prob = np.where(wsum > 0, prob / np.maximum(wsum, 1e-6), np.nan)
+    prob[np.isnan(stack).any(0)] = np.nan
+    return prob

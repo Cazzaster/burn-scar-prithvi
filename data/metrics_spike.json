@@ -1,0 +1,57 @@
+{
+ "prithvi": {
+  "iou": 0.8297,
+  "precision": 0.8489,
+  "recall": 0.9734,
+  "f1": 0.9069,
+  "burned_acres": 1412940
+ },
+ "prithvi_change_checked": {
+  "iou": 0.9336,
+  "precision": 0.958,
+  "recall": 0.9734,
+  "f1": 0.9657,
+  "burned_acres": 1252020
+ },
+ "dnbr_0.1": {
+  "iou": 0.5466,
+  "precision": 0.9769,
+  "recall": 0.5538,
+  "f1": 0.7069,
+  "burned_acres": 698539
+ },
+ "dnbr_best_0.02": {
+  "iou": 0.763,
+  "precision": 0.903,
+  "recall": 0.8311,
+  "f1": 0.8656,
+  "burned_acres": 1134195
+ },
+ "official_acres": 1232233,
+ "per_fire": {
+  "Smokehouse Creek": {
+   "acres": 1053583,
+   "prithvi_recall": 0.976,
+   "checked_recall": 0.976,
+   "dnbr_recall": 0.531
+  },
+  "Windy Deuce": {
+   "acres": 143406,
+   "prithvi_recall": 0.969,
+   "checked_recall": 0.969,
+   "dnbr_recall": 0.811
+  },
+  "Grape Vine Creek": {
+   "acres": 34887,
+   "prithvi_recall": 0.918,
+   "checked_recall": 0.918,
+   "dnbr_recall": 0.169
+  },
+  "Roughneck": {
+   "acres": 357,
+   "prithvi_recall": 0.793,
+   "checked_recall": 0.793,
+   "dnbr_recall": 0.77
+  }
+ }
+}
