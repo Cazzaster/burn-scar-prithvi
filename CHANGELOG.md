@@ -1,0 +1,1 @@
+- 2026-12-14: spike: Prithvi burn-scar model on Smokehouse Creek, IoU 0.90 vs. official perimeters

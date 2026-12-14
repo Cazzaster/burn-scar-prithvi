@@ -1,0 +1,15 @@
+models/*.pt
+models/.cache/
+models/examples/
+data/spike/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# --- secrets (ai-projects standard, see ai-projects/SECURITY.md) ---
+.env
+.env.*
+!.env.example
+*token*.json
+credentials/
+*.pem
+*.key
