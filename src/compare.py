@@ -8,7 +8,7 @@ from rasterio.features import rasterize
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).parent))
-from hls import Grid, load_stack, nbr
+from hls import GRID_BOUNDS, GRID_CRS, Grid, load_stack, nbr
 from model import load_model, predict_scene
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,7 +24,7 @@ DNBR_STANDARD = 0.10   # USGS/FIREMON lower bound of "low severity" burn (Key & 
 
 fires = gpd.read_file(ROOT / "data/reference/wfigs_area_feb_mar_2024.geojson").to_crs(CRS)
 x0, y0, x1, y1 = fires.total_bounds
-grid = Grid(CRS, (x0 - 3000, y0 - 3000, x1 + 3000, y1 + 3000))
+grid = Grid(GRID_CRS, GRID_BOUNDS)
 print("grid", grid.shape)
 
 

@@ -15,6 +15,8 @@ ASSETS = {
     "S30": dict(blue="B02", green="B03", red="B04", nir="B8A", swir1="B11", swir2="B12"),
     "L30": dict(blue="B02", green="B03", red="B04", nir="B05", swir1="B06", swir2="B07"),
 }
+# Study grid (EPSG:32614, 30 m): the answer-key perimeters + 3 km, snapped. Fixed so caches and the notebook match.
+GRID_CRS, GRID_BOUNDS = "EPSG:32614", (235470, 3913110, 422700, 3994500)   # 6241 x 2713 pixels
 FMASK_BAD = 0b1110   # bits 1-3: cloud, adjacent to cloud/shadow, cloud shadow
 
 

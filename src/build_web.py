@@ -20,7 +20,7 @@ from rasterio.features import rasterize
 from rasterio.warp import Resampling, calculate_default_transform, reproject, transform_bounds
 
 sys.path.insert(0, str(Path(__file__).parent))
-from hls import Grid
+from hls import GRID_BOUNDS, GRID_CRS, Grid
 
 ROOT = Path(__file__).resolve().parent.parent
 C = ROOT / "data/cache"
@@ -32,7 +32,7 @@ COLORS = {1: (255, 199, 38), 2: (230, 51, 191), 3: (64, 217, 242)}
 
 fires = gpd.read_file(ROOT / "data/reference/wfigs_area_feb_mar_2024.geojson").to_crs(CRS)
 x0, y0, x1, y1 = fires.total_bounds
-grid = Grid(CRS, (x0 - 3000, y0 - 3000, x1 + 3000, y1 + 3000))   # same grid as compare.py
+grid = Grid(GRID_CRS, GRID_BOUNDS)   # same grid as compare.py
 
 post = np.load(C / "post.npz")["stack"]; pre = np.load(C / "pre.npz")["stack"]
 prob = np.load(C / "prob.npy"); dnbr = np.load(C / "dnbr.npy")

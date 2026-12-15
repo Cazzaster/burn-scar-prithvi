@@ -1,33 +1,33 @@
 {
  "prithvi": {
-  "iou": 0.8297,
-  "precision": 0.8489,
+  "iou": 0.8323,
+  "precision": 0.8517,
   "recall": 0.9734,
-  "f1": 0.9069,
+  "f1": 0.9085,
   "burned_acres": 1412940
  },
  "prithvi_change_checked": {
-  "iou": 0.9336,
-  "precision": 0.958,
+  "iou": 0.9365,
+  "precision": 0.9611,
   "recall": 0.9734,
-  "f1": 0.9657,
+  "f1": 0.9672,
   "burned_acres": 1252020
  },
  "dnbr_0.1": {
-  "iou": 0.5466,
-  "precision": 0.9769,
-  "recall": 0.5538,
-  "f1": 0.7069,
+  "iou": 0.5482,
+  "precision": 0.9807,
+  "recall": 0.5542,
+  "f1": 0.7082,
   "burned_acres": 698539
  },
  "dnbr_best_0.02": {
-  "iou": 0.763,
-  "precision": 0.903,
-  "recall": 0.8311,
-  "f1": 0.8656,
+  "iou": 0.7658,
+  "precision": 0.9064,
+  "recall": 0.8316,
+  "f1": 0.8673,
   "burned_acres": 1134195
  },
- "official_acres": 1232233,
+ "official_acres": 1236226,
  "per_fire": {
   "Smokehouse Creek": {
    "acres": 1053583,
@@ -46,6 +46,18 @@
    "prithvi_recall": 0.918,
    "checked_recall": 0.918,
    "dnbr_recall": 0.169
+  },
+  "North CIG": {
+   "acres": 4016,
+   "prithvi_recall": 0.97,
+   "checked_recall": 0.97,
+   "dnbr_recall": 0.668
+  },
+  "Red Mud Creek": {
+   "acres": 552,
+   "prithvi_recall": 1.0,
+   "checked_recall": 1.0,
+   "dnbr_recall": 0.348
   },
   "Roughneck": {
    "acres": 357,
