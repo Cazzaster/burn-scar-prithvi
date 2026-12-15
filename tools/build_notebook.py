@@ -41,7 +41,7 @@ if "google.colab" in sys.modules:
     from importlib.metadata import version
     pins = "\\n".join(f"{p}=={version(p)}" for p in ("torch", "torchvision", "pandas"))
     open("/content/pins.txt", "w").write(pins)
-    !pip install -q terratorch==1.2.11 pystac-client planetary-computer rioxarray -c /content/pins.txt
+    !pip install -q terratorch==1.2.11 torchgeo==0.8.1 pystac-client planetary-computer rioxarray -c /content/pins.txt
 """)
 code("""
 import time
