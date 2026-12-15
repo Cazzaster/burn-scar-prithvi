@@ -1,2 +1,3 @@
+- 2026-12-14: web map (web/index.html, src/build_web.py); explainer panels + video.
 - 2026-12-14: dNBR comparison: Prithvi + change check IoU 0.934 vs. dNBR 0.547; full coverage incl. UTM 13 tiles
 - 2026-12-14: spike: Prithvi burn-scar model on Smokehouse Creek, IoU 0.90 vs. official perimeters

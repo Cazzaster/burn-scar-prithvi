@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burn-scar mapping with Prithvi · Smokehouse Creek Fire 2024</title>
+<meta name="description" content="The 2024 Smokehouse Creek Fire mapped from NASA HLS imagery with the Prithvi-EO-2.0 foundation model, compared with the classic dNBR index and scored against official perimeters.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root { --gold:#ffc726; --mag:#e633bf; --cyan:#40d9f2; --ink:#1d2433; --muted:#5b6475; --accent:#c26a12; }
+  html, body { margin:0; height:100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); }
+  #map { position:absolute; inset:0; background:#1b1b1b; }
+  .panel { position:absolute; z-index:1000; top:12px; left:12px; width:340px; max-width:calc(100vw - 48px);
+    max-height:calc(100vh - 48px); overflow:auto; background:rgba(255,255,255,.97); border-radius:10px;
+    box-shadow:0 4px 18px rgba(0,0,0,.3); padding:14px 16px; font-size:13px; line-height:1.45; }
+  .panel h1 { font-size:16px; margin:0 0 2px; }
+  .panel .sub { color:var(--muted); margin:0 0 10px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:12px 0 4px; }
+  .method { display:flex; align-items:center; gap:8px; padding:5px 6px; border-radius:6px; cursor:pointer; }
+  .method:hover { background:#f2f4f7; }
+  .method input { margin:0; }
+  .method .name { flex:1; }
+  .method .iou { font-variant-numeric:tabular-nums; color:var(--muted); font-size:12px; }
+  .method.best .iou { color:var(--accent); font-weight:600; }
+  .stats { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:8px 0 4px; }
+  .stat { border-radius:8px; padding:6px 6px; background:#f4f6f9; text-align:center; font-size:11px; color:var(--muted); }
+  .stat b { display:block; font-size:17px; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .acres { font-size:12px; color:var(--muted); }
+  .legend div { margin:2px 0; }
+  .swatch { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-2px; margin-right:6px; opacity:.85; }
+  label.row { display:flex; align-items:center; gap:6px; margin:6px 0; cursor:pointer; }
+  .compare .ends { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; }
+  input[type=range] { width:100%; margin:4px 0 0; }
+  details { margin-top:10px; } summary { cursor:pointer; color:#1f5fbf; }
+  details p { margin:6px 0; color:#333; }
+  .links { margin-top:10px; padding-top:8px; border-top:1px solid #e3e6ec; font-size:12px; color:var(--muted); }
+  .links a { color:#1f5fbf; text-decoration:none; } .links a:hover { text-decoration:underline; }
+  .leaflet-popup-content table { border-collapse:collapse; margin-top:4px; }
+  .leaflet-popup-content td { padding:1px 6px 1px 0; } .leaflet-popup-content td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .toggle { display:none; }
+  @media (max-width:600px) {
+    .panel { top:auto; bottom:12px; left:12px; right:12px; width:auto; max-width:none; max-height:55vh; }
+    .panel.collapsed .body { display:none; }
+    .toggle { display:block; position:absolute; top:10px; right:12px; background:none; border:0; font-size:13px; color:#1f5fbf; }
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="panel" id="panel">
+  <button class="toggle" onclick="document.getElementById('panel').classList.toggle('collapsed')">Details</button>
+  <h1>Smokehouse Creek Fire, 2024: mapped from space</h1>
+  <p class="sub" id="sub">Texas Panhandle · NASA HLS 30 m imagery · Prithvi-EO-2.0 AI model vs. the classic dNBR index</p>
+  <div class="body">
+    <h2>Method</h2>
+    <div id="methods"></div>
+    <div class="stats">
+      <div class="stat"><b id="sIou">–</b>IoU</div>
+      <div class="stat"><b id="sPrec">–</b>precision</div>
+      <div class="stat"><b id="sRec">–</b>recall</div>
+      <div class="stat"><b id="sF1">–</b>F1</div>
+    </div>
+    <div class="acres" id="sAcres"></div>
+    <h2>Compared with the official perimeters</h2>
+    <div class="legend">
+      <div><span class="swatch" style="background:var(--gold)"></span>Burned: method and official agree</div>
+      <div><span class="swatch" style="background:var(--mag)"></span>Method only (not in an official perimeter)</div>
+      <div><span class="swatch" style="background:var(--cyan)"></span>Official only (missed by the method)</div>
+    </div>
+    <label class="row"><input type="checkbox" id="showPerim" checked>Official perimeters (click one for details)</label>
+    <h2>Imagery</h2>
+    <div class="compare">
+      <div class="ends"><span id="dPre">before</span><span>drag to compare</span><span id="dPost">after</span></div>
+      <input type="range" id="fade" min="0" max="100" value="100" aria-label="Fade between before and after imagery">
+    </div>
+    <label class="row"><input type="range" id="ovl" min="0" max="100" value="100" style="width:120px" aria-label="Overlay opacity">Overlay strength</label>
+    <details>
+      <summary>How it works</summary>
+      <p><b>Data.</b> NASA Harmonized Landsat and Sentinel-2 (HLS) surface reflectance, 30 m, read from the Microsoft
+        Planetary Computer. Before: <span id="dPre2"></span>; after: <span id="dPost2"></span> (fire began <span id="dIgn"></span>).
+        Clouds and shadows removed with the Fmask layer; scenes mosaicked in priority order.</p>
+      <p><b>AI model.</b> Prithvi-EO-2.0-300M fine-tuned for burn scars (NASA/IBM, Apache-2.0), run on the after image
+        in overlapping 512-pixel tiles with flip averaging. Pixels above 50% probability count as burned.</p>
+      <p><b>Classic index.</b> dNBR = NBR before − NBR after, NBR = (NIR − SWIR2) / (NIR + SWIR2). The USGS standard
+        threshold is 0.10. The 0.02 layer is the best possible threshold, picked using the answer key (an upper bound).</p>
+      <p><b>Final method.</b> Keep each connected patch the model found only if its median dNBR is above 0, i.e. the
+        ground actually got darker. That rule removes dark unburned rangeland the single-date model mistakes for scars.
+        It is not tuned to the answer key.</p>
+      <p><b>Scores.</b> Against all four official WFIGS perimeters in the area (Smokehouse Creek, Windy Deuce, Grape Vine
+        Creek, Roughneck). IoU = overlap ÷ union. Perimeters include unburned islands, so recall below 100% is expected.</p>
+    </details>
+    <div class="links">
+      Imagery: NASA HLS (contains modified Copernicus Sentinel-2 data) · Perimeters: NIFC WFIGS (public domain) ·
+      Model: Prithvi-EO-2.0 (NASA/IBM)
+    </div>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data/meta.js"></script>
+<script src="data/perimeters.js"></script>
+<script>
+const M = window.META, ORDER = ['final', 'prithvi', 'dnbr010', 'dnbr002'];
+const v = '?v=' + encodeURIComponent(M.generated);
+const pct = x => (x * 100).toFixed(0) + '%', fmt = n => n.toLocaleString('en-US');
+
+const map = L.map('map', { zoomControl: false, maxZoom: 16, zoomSnap: 0.25 });
+L.control.zoom({ position: 'topright' }).addTo(map);
+L.control.scale({ position: 'bottomright', imperial: true }).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 18, attribution: 'Basemap © Esri, Maxar, Earthstar Geographics · NASA HLS · NIFC WFIGS'
+}).addTo(map);
+const wide = window.innerWidth > 600;
+if (!wide) document.getElementById('panel').classList.add('collapsed');   // phones: map first, panel on tap
+map.fitBounds(M.bounds, wide ? { paddingTopLeft: [370, 10], paddingBottomRight: [10, 10] }
+                             : { paddingTopLeft: [5, 5], paddingBottomRight: [5, 110] });
+
+map.createPane('imagery'); map.getPane('imagery').style.zIndex = 300;
+map.createPane('result'); map.getPane('result').style.zIndex = 350;
+const pre = L.imageOverlay('data/pre.webp' + v, M.bounds, { pane: 'imagery' }).addTo(map);
+const post = L.imageOverlay('data/post.webp' + v, M.bounds, { pane: 'imagery' }).addTo(map);
+document.getElementById('fade').addEventListener('input', e => post.setOpacity(e.target.value / 100));
+for (const [id, val] of [['dPre', M.date_pre], ['dPost', M.date_post], ['dPre2', M.date_pre], ['dPost2', M.date_post], ['dIgn', M.ignition]])
+  document.getElementById(id).textContent = val;
+
+// method overlays (PNG already at 75% opacity); one shown at a time
+const overlays = {};
+let current = null, strength = 1;
+const box = document.getElementById('methods');
+for (const key of [...ORDER, 'none']) {
+  const m = M.methods[key];
+  const lab = document.createElement('label');
+  lab.className = 'method' + (key === 'final' ? ' best' : '');
+  lab.innerHTML = `<input type="radio" name="method" value="${key}" ${key === 'final' ? 'checked' : ''}>` +
+    `<span class="name">${m ? m.label : 'None (imagery only)'}</span>` + (m ? `<span class="iou">IoU ${m.iou.toFixed(2)}</span>` : '');
+  box.appendChild(lab);
+  if (m) overlays[key] = L.imageOverlay(`data/m_${key}.png` + v, M.bounds, { pane: 'result', opacity: strength });
+}
+function show(key) {
+  if (current) map.removeLayer(overlays[current]);
+  current = overlays[key] ? key : null;
+  if (current) overlays[current].setOpacity(strength).addTo(map);
+  const m = M.methods[key];
+  document.getElementById('sIou').textContent = m ? m.iou.toFixed(2) : '–';
+  document.getElementById('sPrec').textContent = m ? pct(m.precision) : '–';
+  document.getElementById('sRec').textContent = m ? pct(m.recall) : '–';
+  document.getElementById('sF1').textContent = m ? m.f1.toFixed(2) : '–';
+  document.getElementById('sAcres').textContent = m
+    ? `Mapped ${fmt(m.burned_acres)} acres burned vs. ${fmt(M.official_acres)} acres inside the official perimeters.`
+    : `Official perimeters: ${fmt(M.official_acres)} acres.`;
+}
+box.addEventListener('change', e => { show(e.target.value); history.replaceState(null, '', '#' + e.target.value); });
+document.getElementById('ovl').addEventListener('input', e => { strength = e.target.value / 100; if (current) overlays[current].setOpacity(strength); });
+const start = location.hash.slice(1);
+const first = [...ORDER, 'none'].includes(start) ? start : 'final';
+box.querySelector(`input[value="${first}"]`).checked = true;
+show(first);
+
+// official perimeters with share found per method
+const perim = L.geoJSON(window.PERIMETERS, {
+  style: { color: '#ffffff', weight: 1.6, fill: true, fillOpacity: 0, opacity: 0.95 },
+  onEachFeature: (f, l) => {
+    const p = f.properties;
+    const rows = ORDER.map(k => `<tr><td>${M.methods[k].label.replace(/ \(.*\)/, '')}${k === 'dnbr002' ? ' (best)' : ''}</td><td class="n">${pct(p.found[k])}</td></tr>`).join('');
+    l.bindPopup(`<b>${p.name} Fire</b><br>${fmt(p.acres)} acres in the official perimeter<br>Share of it each method found:<table>${rows}</table>`);
+    l.on('mouseover', () => l.setStyle({ weight: 3 }));
+    l.on('mouseout', () => perim.resetStyle(l));
+  }
+}).addTo(map);
+document.getElementById('showPerim').addEventListener('change', e => e.target.checked ? perim.addTo(map) : map.removeLayer(perim));
+</script>
+</body>
+</html>
