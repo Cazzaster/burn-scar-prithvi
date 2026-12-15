@@ -8,7 +8,7 @@ from rasterio.features import rasterize
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).parent))
-from hls import GRID_BOUNDS, GRID_CRS, Grid, load_stack, nbr
+from hls import GRID_BOUNDS, GRID_CRS, Grid, load_stack, mndwi, nbr
 from model import load_model, predict_scene
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,8 +47,12 @@ else:
 
 dnbr = nbr(pre) - nbr(post)
 truth = rasterize(((g, 1) for g in fires.geometry), out_shape=grid.shape, transform=grid.transform).astype(bool)
-valid = np.isfinite(prob) & np.isfinite(dnbr)
-print(f"valid {valid.mean():.1%} of grid, {(valid & truth).sum() / truth.sum():.1%} of the official burn area")
+# Open water (MNDWI > 0 on either date, Xu 2006) is left out of scoring: lakes such as Lake Meredith change NBR
+# between dates for reasons that have nothing to do with fire, which shows up as false dNBR "burn".
+water = (mndwi(pre) > 0) | (mndwi(post) > 0)
+valid = np.isfinite(prob) & np.isfinite(dnbr) & ~water
+print(f"valid {valid.mean():.1%} of grid, {(valid & truth).sum() / truth.sum():.1%} of the official burn area; "
+      f"water {water.sum() * grid.res ** 2 / 4046.86:,.0f} acres masked")
 
 def change_checked(prob, dnbr, min_dnbr=0.0):
     """Keep each connected burned patch from the model only if its median dNBR shows darkening (> 0).
@@ -79,5 +83,5 @@ for _, f in fires.iterrows():
                                      "dnbr_recall": round(float((dnbr[m] > DNBR_STANDARD).mean()), 3)}
 res["per_fire"] = per_fire
 print(json.dumps(res, indent=1))
-np.save(CACHE / "dnbr.npy", dnbr); np.save(CACHE / "truth.npy", truth)
+np.save(CACHE / "dnbr.npy", dnbr); np.save(CACHE / "truth.npy", truth); np.save(CACHE / "valid.npy", valid)
 (ROOT / "data" / "metrics_spike.json").write_text(json.dumps(res, indent=1))

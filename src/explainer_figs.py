@@ -21,7 +21,7 @@ CRS = "EPSG:32614"
 post = np.load(C / "post.npz")["stack"]; pre = np.load(C / "pre.npz")["stack"]
 prob = np.load(C / "prob.npy"); dnbr = np.load(C / "dnbr.npy")
 truth = np.load(C / "truth.npy"); hybrid = np.load(C / "hybrid.npy")
-valid = np.isfinite(prob) & np.isfinite(dnbr)
+valid = np.load(C / "valid.npy")    # data, cloud-free, not open water (compare.py)
 alone = (prob > 0.5) & valid
 dropped = alone & ~hybrid
 ac = 30 * 30 / 4046.86

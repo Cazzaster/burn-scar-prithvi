@@ -92,3 +92,9 @@ def load_stack(specs, grid, cache=None):
 def nbr(stack):
     nir, swir2 = stack[3], stack[5]
     return (nir - swir2) / (nir + swir2)
+
+
+def mndwi(stack):
+    """Modified Normalized Difference Water Index (green vs. SWIR1); > 0 is open water."""
+    green, swir1 = stack[1], stack[4]
+    return (green - swir1) / (green + swir1)

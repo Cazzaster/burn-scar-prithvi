@@ -87,11 +87,13 @@
         ground actually got darker. That rule removes dark unburned rangeland the single-date model mistakes for scars.
         It is not tuned to the answer key.</p>
       <p><b>Scores.</b> Against every official WFIGS wildfire perimeter in the area that burned before the after image
-        (Smokehouse Creek, Windy Deuce, Grape Vine Creek, North CIG, Red Mud Creek, Roughneck). IoU = overlap ÷ union. Perimeters include unburned islands, so recall below 100% is expected.</p>
+        (Smokehouse Creek, Windy Deuce, Grape Vine Creek, North CIG, Red Mud Creek, Roughneck). IoU = overlap ÷ union. Open water (MNDWI &gt; 0 on either date) is left out for every method. Perimeters include unburned islands, so recall below 100% is expected.</p>
     </details>
     <div class="links">
       Imagery: NASA HLS (contains modified Copernicus Sentinel-2 data) · Perimeters: NIFC WFIGS (public domain) ·
-      Model: Prithvi-EO-2.0 (NASA/IBM)
+      Model: Prithvi-EO-2.0 (NASA/IBM)<br>
+      <a href="https://github.com/Cazzaster/burn-scar-prithvi" target="_blank" rel="noopener">Code</a> ·
+      <a href="https://colab.research.google.com/github/Cazzaster/burn-scar-prithvi/blob/main/notebooks/burn_scar_prithvi.ipynb" target="_blank" rel="noopener">Run it in Colab</a>
     </div>
   </div>
 </div>

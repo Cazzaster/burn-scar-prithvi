@@ -38,7 +38,7 @@ post = np.load(C / "post.npz")["stack"]; pre = np.load(C / "pre.npz")["stack"]
 prob = np.load(C / "prob.npy"); dnbr = np.load(C / "dnbr.npy")
 truth = np.load(C / "truth.npy"); hybrid = np.load(C / "hybrid.npy")
 assert truth.shape == grid.shape, (truth.shape, grid.shape)
-valid = np.isfinite(prob) & np.isfinite(dnbr)
+valid = np.load(C / "valid.npy")    # data, cloud-free, not open water (compare.py)
 metrics = json.loads((ROOT / "data/metrics_spike.json").read_text())
 
 METHODS = {   # key: (label, mask, metrics key)

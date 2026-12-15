@@ -257,13 +257,21 @@ The **Normalized Burn Ratio** contrasts NIR (high for healthy plants) with SWIR2
 `NBR = (NIR − SWIR2) / (NIR + SWIR2)`. **dNBR = NBR before − NBR after**; the USGS standard calls dNBR > 0.10 burned.
 
 It needs a before image, which the model does not use. That turns out to be its strength, as section 6 shows.
+
+Open water is left out of the comparison (**MNDWI** = (green − SWIR1) / (green + SWIR1) > 0 on either date): lakes
+such as Lake Meredith change between dates for reasons that have nothing to do with fire.
 """)
 code("""
 def nbr(s):
     return (s[3] - s[5]) / (s[3] + s[5])
 
+def mndwi(s):
+    return (s[1] - s[4]) / (s[1] + s[4])
+
 dnbr = nbr(pre) - nbr(post)
-valid = np.isfinite(prob) & np.isfinite(dnbr)
+water = (mndwi(pre) > 0) | (mndwi(post) > 0)
+valid = np.isfinite(prob) & np.isfinite(dnbr) & ~water
+print(f"open water left out: {water.sum() * ACRES_PER_PX:,.0f} acres")
 plt.figure(figsize=(14, 6)); plt.imshow(np.where(valid, dnbr, np.nan), cmap="BrBG_r", vmin=-0.3, vmax=0.3)
 plt.colorbar(label="dNBR", shrink=0.7); plt.title("dNBR (brown = darker after the fire)"); plt.axis("off"); plt.show()
 """)
@@ -368,8 +376,8 @@ md("""
 
 - Imagery: NASA HLS v2 (contains modified Copernicus Sentinel-2 data) via the Microsoft Planetary Computer.
 - Model: Prithvi-EO-2.0-300M-BurnScars, NASA/IBM, Apache-2.0. Perimeters: NIFC WFIGS (public domain).
-- Known limits: Lake Meredith shows as dNBR noise (a water mask would remove it); a few small unburned islands inside
-  the official perimeters count as "missed" even when the map is right; one fire, one season.
+- Known limits: unburned islands inside the official perimeters count as "missed" even when the map is right (most of
+  the cyan "missed" area looks unchanged between the before and after images); one fire, one season.
 
 Interactive map of these results: see the repository README.
 """)

@@ -1,44 +1,44 @@
 {
  "prithvi": {
-  "iou": 0.8323,
-  "precision": 0.8517,
+  "iou": 0.8324,
+  "precision": 0.8518,
   "recall": 0.9734,
   "f1": 0.9085,
-  "burned_acres": 1412940
+  "burned_acres": 1412341
  },
  "prithvi_change_checked": {
-  "iou": 0.9365,
+  "iou": 0.9366,
   "precision": 0.9611,
   "recall": 0.9734,
   "f1": 0.9672,
-  "burned_acres": 1252020
+  "burned_acres": 1251626
  },
  "dnbr_0.1": {
-  "iou": 0.5482,
-  "precision": 0.9807,
+  "iou": 0.5509,
+  "precision": 0.9892,
   "recall": 0.5542,
-  "f1": 0.7082,
-  "burned_acres": 698539
+  "f1": 0.7104,
+  "burned_acres": 692442
  },
  "dnbr_best_0.02": {
-  "iou": 0.7658,
-  "precision": 0.9064,
+  "iou": 0.7697,
+  "precision": 0.9118,
   "recall": 0.8316,
-  "f1": 0.8673,
-  "burned_acres": 1134195
+  "f1": 0.8699,
+  "burned_acres": 1127104
  },
- "official_acres": 1236226,
+ "official_acres": 1235807,
  "per_fire": {
   "Smokehouse Creek": {
-   "acres": 1053583,
+   "acres": 1053218,
    "prithvi_recall": 0.976,
    "checked_recall": 0.976,
-   "dnbr_recall": 0.531
+   "dnbr_recall": 0.532
   },
   "Windy Deuce": {
-   "acres": 143406,
-   "prithvi_recall": 0.969,
-   "checked_recall": 0.969,
+   "acres": 143354,
+   "prithvi_recall": 0.97,
+   "checked_recall": 0.97,
    "dnbr_recall": 0.811
   },
   "Grape Vine Creek": {
@@ -48,7 +48,7 @@
    "dnbr_recall": 0.169
   },
   "North CIG": {
-   "acres": 4016,
+   "acres": 4014,
    "prithvi_recall": 0.97,
    "checked_recall": 0.97,
    "dnbr_recall": 0.668
