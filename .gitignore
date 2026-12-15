@@ -14,3 +14,4 @@ __pycache__/
 credentials/
 *.pem
 *.key
+notebooks/*.tif
