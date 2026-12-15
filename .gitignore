@@ -15,3 +15,8 @@ credentials/
 *.pem
 *.key
 notebooks/*.tif
+
+# private working notes (kept on disk, not published)
+.DS_Store
+CLAUDE.md
+STATUS.md

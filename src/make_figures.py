@@ -2,7 +2,7 @@
 
   comparison.jpg       four methods side by side, coloured by agreement with the official perimeters
   unburned_islands.jpg before/after close-up: most "missed" area inside the perimeters did not burn
-  fader.gif            before -> after -> final map, the web map's fader in a few seconds (README + LinkedIn)
+  fader.gif            before -> after -> final map, the web map's fader in a few seconds
 """
 import json
 from pathlib import Path

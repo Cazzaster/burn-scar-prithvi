@@ -3,7 +3,7 @@
 Writes, all reprojected to Web Mercator (EPSG:3857) for Leaflet image overlays:
   pre.webp, post.webp            natural colour, one shared stretch so the fader compares like with like
   m_<method>.png                 agreement with the official perimeters: gold = both, magenta = method only,
-                                 cyan = official only (missed); 75% opacity (user 12/14)
+                                 cyan = official only (missed); 75% opacity
   perimeters.js                  official WFIGS perimeters (simplified 30 m) + per-fire share found per method
   meta.js                        bounds, dates, metrics per method
 JS files (not JSON) so web/index.html also works opened straight from disk.
