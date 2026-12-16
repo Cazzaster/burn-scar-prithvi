@@ -1,5 +1,9 @@
-"""Prithvi burn-scar model vs. classic dNBR, both scored against official WFIGS perimeters on the same pixels."""
-import json, sys, time
+"""Prithvi burn-scar model vs. classic dNBR, both scored against official WFIGS perimeters on the same pixels.
+
+    python src/compare.py                    # open water left out (default)
+    python src/compare.py --no-water-mask    # score open water too (the numbers before 12/15)
+"""
+import argparse, json, sys, time
 from pathlib import Path
 
 import geopandas as gpd
@@ -8,8 +12,13 @@ from rasterio.features import rasterize
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).parent))
-from hls import GRID_BOUNDS, GRID_CRS, Grid, load_stack, mndwi, nbr
+from hls import GRID_BOUNDS, GRID_CRS, Grid, load_stack, load_water, mndwi, nbr
 from model import load_model, predict_scene
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--no-water-mask", dest="water_mask", action="store_false",
+                help="keep open water (e.g. Lake Meredith) in dNBR, Prithvi and the scores")
+args = ap.parse_args()
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data" / "cache"
@@ -47,9 +56,16 @@ else:
 
 dnbr = nbr(pre) - nbr(post)
 truth = rasterize(((g, 1) for g in fires.geometry), out_shape=grid.shape, transform=grid.transform).astype(bool)
-# Open water (MNDWI > 0 on either date, Xu 2006) is left out of scoring: lakes such as Lake Meredith change NBR
-# between dates for reasons that have nothing to do with fire, which shows up as false dNBR "burn".
-water = (mndwi(pre) > 0) | (mndwi(post) > 0)
+# Open water is left out of scoring: lakes such as Lake Meredith change NBR between dates for reasons that have
+# nothing to do with fire, which shows up as false dNBR "burn". HLS Fmask water (bit 5) when the cache has it
+# (downloads after 12/15); older caches: MNDWI > 0 on either date (Xu 2006; burn scars raise SWIR1, so stay negative).
+fm = [load_water(CACHE / f) for f in ("pre.npz", "post.npz")]
+if not args.water_mask:
+    water = np.zeros(grid.shape, bool)
+elif all(w is not None for w in fm):
+    water = fm[0] | fm[1]; print("water: HLS Fmask bit 5")
+else:
+    water = (mndwi(pre) > 0) | (mndwi(post) > 0); print("water: MNDWI > 0 (cache has no Fmask water layer)")
 valid = np.isfinite(prob) & np.isfinite(dnbr) & ~water
 print(f"valid {valid.mean():.1%} of grid, {(valid & truth).sum() / truth.sum():.1%} of the official burn area; "
       f"water {water.sum() * grid.res ** 2 / 4046.86:,.0f} acres masked")
@@ -72,6 +88,7 @@ ths = np.round(np.arange(0.02, 0.40, 0.01), 2)
 ious = [scores(dnbr > th, truth, valid)["iou"] for th in ths]
 best = float(ths[int(np.argmax(ious))])
 res[f"dnbr_best_{best}"] = scores(dnbr > best, truth, valid)
+res["water_mask"] = bool(args.water_mask)
 res["official_acres"] = round(float((truth & valid).sum() * grid.res ** 2 / 4046.86))
 
 per_fire = {}

@@ -1,3 +1,4 @@
+- 2026-12-15: ported from the overnight branch: Fmask water flag saved on download, `--no-water-mask`, NE misses note (~7% weak real burns).
 - 2026-12-15: launch prep: water mask (MNDWI) in scoring, dNBR 0.551/0.770 (final 0.937 unchanged); README + GIF + figures (src/make_figures.py); Pages workflow; misses checked = unburned islands.
 - 2026-12-14: Colab notebook verified on free T4 (no errors, same scores as local).
 - 2026-12-14: answer key from NIFC query (adds North CIG): final IoU 0.937; grid bounds pinned (hls.GRID_BOUNDS).

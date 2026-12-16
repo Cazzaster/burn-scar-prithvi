@@ -37,7 +37,11 @@ Share of each large fire found by the final map: Smokehouse Creek 97.6%, Windy D
   its median dNBR is above 0 (the ground got darker). The cutoff means "no change"; it is not tuned to the answer key.
   Precision rises from 0.852 to 0.961 with no loss of recall.
 - **Most of the remaining "misses" did not burn.** An official perimeter is the outer boundary of a fire, and it
-  includes islands the fire skipped. The outlined areas below look the same before and after the fire.
+  includes islands the fire skipped. The outlined areas below look the same before and after the fire. In the
+  north-east, where half the misses are, about 93% of the missed area shows no change in dNBR or greenness. The other
+  7% (about 1,240 acres) looks like weak real burn: dNBR +0.05 and greenness down slightly, but the model gives it
+  only 0.28-0.37, under its 0.5 cutoff. A near-zero dNBR is not proof on its own in dormant grass; a severity
+  product such as MTBS would settle it.
 
 ![Unburned islands inside the official perimeter](docs/figures/unburned_islands.jpg)
 
@@ -52,7 +56,8 @@ Share of each large fire found by the final map: Smokehouse Creek 97.6%, Windy D
 3. **Baseline:** dNBR = NBR before − NBR after, at the USGS low-severity threshold of 0.10 and at the best threshold
    found by trying every value against the answer key.
 4. **Answer key:** WFIGS Interagency Fire Perimeters (NIFC), every wildfire in the study area discovered between
-   Feb 1 and Mar 12, 2024. Open water (MNDWI > 0 on either date) is left out of the scores for every method.
+   Feb 1 and Mar 12, 2024. Open water (MNDWI > 0 on either date; the HLS Fmask water flag for fresh downloads) is
+   left out of the scores for every method (`--no-water-mask` keeps it).
 
 ## Run it
 

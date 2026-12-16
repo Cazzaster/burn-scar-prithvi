@@ -18,6 +18,7 @@ ASSETS = {
 # Study grid (EPSG:32614, 30 m): the answer-key perimeters + 3 km, snapped. Fixed so caches and the notebook match.
 GRID_CRS, GRID_BOUNDS = "EPSG:32614", (235470, 3913110, 422700, 3994500)   # 6241 x 2713 pixels
 FMASK_BAD = 0b1110   # bits 1-3: cloud, adjacent to cloud/shadow, cloud shadow
+FMASK_WATER = 1 << 5   # bit 5: water
 
 
 class Grid:
@@ -66,10 +67,12 @@ def _read(href, grid, resampling, nodata):
 
 
 def load_stack(specs, grid, cache=None):
-    """Mosaic scenes (priority order: earlier ids win) into a (6, H, W) reflectance stack; NaN = no data or cloud."""
+    """Mosaic scenes (priority order: earlier ids win) into a (6, H, W) reflectance stack; NaN = no data or cloud.
+    The Fmask water flag (bit 5) of the scene that filled each pixel is cached alongside as "water" (see load_water)."""
     if cache and Path(cache).exists():
         return np.load(cache)["stack"]
     stack = np.full((len(BANDS),) + grid.shape, np.nan, "float32")
+    water = np.zeros(grid.shape, bool)
     from rasterio.warp import transform_bounds
     for item in get_items(specs, transform_bounds(grid.crs, "EPSG:4326", *grid.bounds)):
         sensor = item.id.split(".")[1]
@@ -78,6 +81,7 @@ def load_stack(specs, grid, cache=None):
             continue
         good = (fm != 255) & ((fm.astype("uint8") & FMASK_BAD) == 0)
         fill = good & np.isnan(stack[0])
+        water[fill] = (fm[fill].astype("uint8") & FMASK_WATER) > 0
         for b, name in enumerate(BANDS):
             v = _read(item.assets[ASSETS[sensor][name]].href, grid, Resampling.bilinear, -9999)
             ok = fill & (v > -9999)
@@ -85,8 +89,14 @@ def load_stack(specs, grid, cache=None):
         print(f"  {item.id}: filled {fill.mean():.1%} of grid")
     if cache:
         Path(cache).parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(cache, stack=stack)
+        np.savez_compressed(cache, stack=stack, water=water)
     return stack
+
+
+def load_water(cache):
+    """Fmask water flag (bit 5) saved by load_stack, or None for caches written before 12/15 (no flag saved)."""
+    z = np.load(cache)
+    return z["water"] if "water" in z.files else None
 
 
 def nbr(stack):

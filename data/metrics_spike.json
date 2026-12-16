@@ -27,6 +27,7 @@
   "f1": 0.8699,
   "burned_acres": 1127104
  },
+ "water_mask": true,
  "official_acres": 1235807,
  "per_fire": {
   "Smokehouse Creek": {
